@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Information Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h2>Personal Info</h2>
+        <p class="subtitle">Update your personal details here</p>
+
+        <form id="userForm">
+            <fieldset>
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" placeholder="Your name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Your email address">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" min="1" placeholder="Your age">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telephone">Phone no.</label>
+                        <input type="tel" id="telephone" pattern="[0-9]{10}" placeholder="Your phone no.">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="country">Country</label>
+                    <select id="country">
+                        <option value="">Your country</option>
+                        <option>India</option>
+                        <option>USA</option>
+                        <option>Japan</option>
+                        <option>China</option>
+                    </select>
+                </div>
+
+                <div class="gender-group">
+                    <label>Gender</label>
+                    <div class="gender-options">
+                        <label class="gender-option">
+                            <input type="radio" name="gender" value="Male">
+                            <span>Male</span>
+                        </label>
+                        <label class="gender-option">
+                            <input type="radio" name="gender" value="Female">
+                            <span>Female</span>
+                        </label>
+                        <label class="gender-option">
+                            <input type="radio" name="gender" value="Other">
+                            <span>Other</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Tech Stack</label>
+                    <div class="multiselect-wrapper" id="techStackWrapper">
+                        <input type="text" class="multiselect-trigger" id="techDisplay" placeholder="Your tech stack" readonly>
+                        
+                        <div class="multiselect-dropdown">
+                            <label class="tech-option">
+                                <input type="checkbox" name="tech" value="HTML">
+                                <span class="custom-check"></span>
+                                <span>HTML</span>
+                            </label>
+                            <label class="tech-option">
+                                <input type="checkbox" name="tech" value="CSS">
+                                <span class="custom-check"></span>
+                                <span>CSS</span>
+                            </label>
+                            <label class="tech-option">
+                                <input type="checkbox" name="tech" value="JS">
+                                <span class="custom-check"></span>
+                                <span>JS</span>
+                            </label>
+                            <label class="tech-option">
+                                <input type="checkbox" name="tech" value="React">
+                                <span class="custom-check"></span>
+                                <span>React</span>
+                            </label>
+                            <label class="tech-option">
+                                <input type="checkbox" name="tech" value="React Native">
+                                <span class="custom-check"></span>
+                                <span>React Native</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea id="address" rows="10" placeholder="Your address"></textarea>
+                </div>
+            </fieldset>
+
+            <div class="buttons">
+                <button type="reset">Reset</button>
+                <button type="submit">Submit</button>
+            </div>
+        </form>
+
+        <div id="output"></div>
+    </div>
+
+    <script>
+        const techWrapper = document.getElementById('techStackWrapper');
+        const techDisplay = document.getElementById('techDisplay');
+        const checkboxes = techWrapper.querySelectorAll('input[type="checkbox"]');
+
+        techDisplay.addEventListener('click', (e) => {
+            e.stopPropagation();
+            techWrapper.classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!techWrapper.contains(e.target)) {
+                techWrapper.classList.remove('active');
+            }
+        });
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', () => {
+                const selected = Array.from(checkboxes)
+                                  .filter(i => i.checked)
+                                  .map(i => i.value);
+            
+                techDisplay.value = selected.length ? selected.join(', ') : '';
+            });
+        });
+
+        document.getElementById("userForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const age = document.getElementById("age").value;
+            const gender = document.querySelector('input[name="gender"]:checked');
+            const country = document.getElementById("country").value;
+            const address = document.getElementById("address").value.trim();
+            const telephone = document.getElementById("telephone").value.trim();
+            const email = document.getElementById("email").value.trim();
+            
+            const techStack = Array.from(document.querySelectorAll('input[name="tech"]:checked')).map(cb => cb.value);
+
+            if (!name || !age || !gender || !country || !address || !telephone || !email || techStack.length === 0) {
+                alert("All fields are mandatory.");
+                return;
+            }
+            if (isNaN(age) || age <= 0) { alert("Age must be a valid number."); return; }
+            if (!/^\d{10}$/.test(telephone)) { alert("Telephone must be a 10-digit number."); return; }
+            if (!/^\S+@\S+\.\S+$/.test(email)) { alert("Invalid email format."); return; }
+
+            document.getElementById("output").innerHTML = `
+            <h3>Submitted Data</h3>
+            <table>
+                <tr><th>Field</th><th>Value</th></tr>
+                <tr><td>Name</td><td>${name}</td></tr>
+                <tr><td>Age</td><td>${age}</td></tr>
+                <tr><td>Gender</td><td>${gender.value}</td></tr>
+                <tr><td>Country</td><td>${country}</td></tr>
+                <tr><td>Tech Stack</td><td>${techStack.join(", ")}</td></tr>
+                <tr><td>Address</td><td>${address.replace(/\n/g, "<br>")}</td></tr>
+                <tr><td>Telephone</td><td>${telephone}</td></tr>
+                <tr><td>Email</td><td>${email}</td></tr>
+            </table>
+            `;
+        });
+    </script>
+</body>
+</html>
